@@ -9,10 +9,6 @@
     <div class="mx-auto max-w-7xl">
 
         <div class="mb-8 max-w-3xl">
-            <span class="mb-4 inline-flex rounded-full border border-[#FFA586]/40 bg-[#561A2E]/50 px-4 py-2 text-xs font-semibold tracking-widest text-[#FFA586]">
-                HERITAGE DISCOVERY
-            </span>
-
             <h1 class="text-3xl font-bold leading-tight md:text-5xl">
                 Temukan Warisan
                 <span class="text-[#FFA586]">Budaya</span>
@@ -304,20 +300,10 @@
                     </h2>
 
                     <p id="search-result-count" class="mt-2 text-sm text-gray-500">
-                        Menampilkan {{ count($houses) }} rumah adat
+                        {{ count($houses) }} Rumah Adat
                     </p>
 
                 </div>
-
-                @if ($fusekiAvailable ?? true)
-                    <span id="fuseki-status-badge" class="w-fit rounded-full bg-green-50 px-4 py-2 text-xs font-semibold text-green-700">
-                        SPARQL LIVE
-                    </span>
-                @else
-                    <span id="fuseki-status-badge" class="w-fit rounded-full bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-800">
-                        FUSEKI OFFLINE
-                    </span>
-                @endif
 
             </div>
 
@@ -379,16 +365,6 @@
                                         {{ $house['tag'] }}
                                     </span>
 
-                                    <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                                        Terdaftar
-                                    </span>
-
-                                    @if (request()->filled('q') && ! empty($house['relevanceScore']))
-                                        <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-[#192235]">
-                                            Skor {{ $house['relevanceScore'] }}
-                                        </span>
-                                    @endif
-
                                 </div>
 
 
@@ -405,12 +381,19 @@
                                 {{-- TRIBE AND REGION --}}
                                 <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#384358]">
 
-                                    <span>
-                                        ◈ {{ $house['tribe'] }}
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="h-4 w-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                        </svg>
+                                        <span>{{ $house['tribe'] }}</span>
                                     </span>
 
-                                    <span>
-                                        ⌖ {{ $house['region'] }}
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="h-4 w-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                                            <circle cx="12" cy="11" r="2.25" />
+                                        </svg>
+                                        <span>{{ $house['region'] }}</span>
                                     </span>
 
                                 </div>
@@ -472,8 +455,11 @@
                     {{-- EMPTY SEARCH RESULT --}}
                     <div class="rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm">
 
-                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFA586]/20 text-3xl text-[#B51A28]">
-                            ⌕
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFA586]/20 text-[#B51A28]">
+                            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7" />
+                                <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                            </svg>
                         </div>
 
                         <h3 class="mt-5 text-xl font-bold text-[#192235]">
@@ -505,8 +491,13 @@
 
                 <div class="flex items-start gap-4">
 
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#561A2E] text-xl text-white">
-                        ◈
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#561A2E] text-white">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="6" cy="12" r="2.5" />
+                            <circle cx="18" cy="6" r="2.5" />
+                            <circle cx="18" cy="18" r="2.5" />
+                            <path stroke-linecap="round" d="m8.3 11 7.4-4m-7.4 6 7.4 4" />
+                        </svg>
                     </div>
 
                     <div>
@@ -540,7 +531,6 @@
         const sidebarForm = document.getElementById('filter-sidebar-form');
         const queryHeading = document.getElementById('search-result-query');
         const countEl = document.getElementById('search-result-count');
-        const statusBadge = document.getElementById('fuseki-status-badge');
         const typoBanner = document.getElementById('typo-correction-banner');
         const offlineAlert = document.getElementById('fuseki-offline-alert');
         const resultsContainer = document.getElementById('search-results-container');
@@ -634,8 +624,11 @@
             if (! Array.isArray(results) || results.length === 0) {
                 resultsContainer.innerHTML = `
                     <div class="rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm">
-                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFA586]/20 text-3xl text-[#B51A28]">
-                            ⌕
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFA586]/20 text-[#B51A28]">
+                            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7" />
+                                <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                            </svg>
                         </div>
                         <h3 class="mt-5 text-xl font-bold text-[#192235]">Rumah Adat Tidak Ditemukan</h3>
                         <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-500">
@@ -660,10 +653,6 @@
                     `
                     : '';
 
-                const scoreHtml = (q !== '' && house.relevanceScore)
-                    ? `<span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-[#192235]">Skor ${escapeHtml(house.relevanceScore)}</span>`
-                    : '';
-
                 const matchPaths = Array.isArray(house.matchPaths) ? house.matchPaths : [];
                 const relationLabel = matchPaths.length > 0 ? 'Alasan kecocokan:' : 'Relasi budaya:';
                 const badgesHtml = matchPaths.length > 0
@@ -686,10 +675,6 @@
                                     <span class="rounded-full bg-[#FFA586]/20 px-3 py-1 text-xs font-semibold text-[#561A2E]">
                                         ${escapeHtml(house.tag)}
                                     </span>
-                                    <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                                        Terdaftar
-                                    </span>
-                                    ${scoreHtml}
                                 </div>
 
                                 <h3 class="text-xl font-bold text-[#192235] transition group-hover:text-[#B51A28]">
@@ -699,8 +684,19 @@
                                 </h3>
 
                                 <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#384358]">
-                                    <span>◈ ${escapeHtml(house.tribe)}</span>
-                                    <span>⌖ ${escapeHtml(house.region)}</span>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="h-4 w-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                        </svg>
+                                        <span>${escapeHtml(house.tribe)}</span>
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="h-4 w-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                                            <circle cx="12" cy="11" r="2.25" />
+                                        </svg>
+                                        <span>${escapeHtml(house.region)}</span>
+                                    </span>
                                 </div>
 
                                 <p class="mt-4 max-w-2xl text-sm leading-relaxed text-gray-600">
@@ -753,17 +749,7 @@
                 }
 
                 if (countEl) {
-                    countEl.textContent = `Menampilkan ${payload.total ?? 0} rumah adat`;
-                }
-
-                if (statusBadge) {
-                    if (payload.fusekiAvailable !== false) {
-                        statusBadge.className = 'w-fit rounded-full bg-green-50 px-4 py-2 text-xs font-semibold text-green-700';
-                        statusBadge.textContent = 'SPARQL LIVE';
-                    } else {
-                        statusBadge.className = 'w-fit rounded-full bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-800';
-                        statusBadge.textContent = 'FUSEKI OFFLINE';
-                    }
+                    countEl.textContent = `${payload.total ?? 0} Rumah Adat`;
                 }
 
                 if (offlineAlert) {

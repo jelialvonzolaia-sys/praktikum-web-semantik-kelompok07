@@ -59,7 +59,12 @@ class RumahAdatSparqlTest extends TestCase
         $response->assertSee('61');
         $response->assertSee('107');
         $response->assertSee('Kabupaten Langkat');
-        $response->assertSee('4 rumah adat terdaftar di ontologi');
+        $response->assertSee('4 Rumah Adat');
+        $response->assertDontSee('Eksplorasi Warisan Budaya Sumatera Utara');
+        $response->assertDontSee('EXPLORE BY REGION');
+        $response->assertSee('reveal-card');
+        $response->assertSee('stat-counter');
+        $response->assertSee('region-card');
         $response->assertSee('Knowledge Graph');
         $response->assertDontSee('id="kg-canvas"', false);
     }
@@ -149,9 +154,12 @@ class RumahAdatSparqlTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Omo Hada Nias Selatan');
         $response->assertSee('Marga langsung: Laia');
-        $response->assertSee('Skor 95');
         $response->assertSee('Bahasa Nias');
-        $response->assertSee('Menampilkan 1 rumah adat');
+        $response->assertSee('1 Rumah Adat');
+        $response->assertDontSee('Skor 95');
+        $response->assertDontSee('SPARQL LIVE');
+        $response->assertDontSee('HERITAGE DISCOVERY');
+        $response->assertDontSee('Terdaftar');
         $response->assertViewHas('is_corrected', false);
         $response->assertSee('id="typo-correction-banner"', false);
 
@@ -714,9 +722,15 @@ class RumahAdatSparqlTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Rumah Adat Terkait');
         $response->assertSee('Rumah Bolon Jangga Dolok');
-        $response->assertSee('Skor Graf 55');
-        $response->assertSee('Suku sama: Suku Batak Toba');
-        $response->assertSee('Ornamen sama: Gorga');
+        $response->assertSee('Suku Batak Toba');
+        $response->assertSee('Gorga');
+        $response->assertSee('Lihat Semua di Graf →');
+        $response->assertSee('Lihat Peta Relasi di Graf →');
+        $response->assertDontSee('Skor Graf 55');
+        $response->assertDontSee('Suku sama: Suku Batak Toba');
+        $response->assertDontSee('Ornamen sama: Gorga');
+        $response->assertDontSee('CULTURAL HERITAGE PROFILE');
+        $response->assertDontSee('01 — CULTURAL IDENTITY');
         $response->assertSee('/detail/rumah-bolon-jangga-dolok', false);
         $response->assertSee('after:absolute after:inset-0 focus:outline-none', false);
     }

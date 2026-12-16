@@ -497,3 +497,131 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLegend();
     loadGraph({ focus: initialFocus, q: searchInput.value.trim() });
 });
+
+function animateStatCounter(el, reducedMotion) {
+    if (!el || el.dataset.animated === 'true') {
+        return;
+    }
+    el.dataset.animated = 'true';
+
+    const target = Number.parseInt(el.dataset.target || el.textContent.replace(/\D/g, ''), 10) || 0;
+    const suffix = el.dataset.suffix ?? '';
+
+    const renderCounter = (value) => {
+        el.textContent = String(value);
+        if (suffix !== '') {
+            const suffixSpan = document.createElement('span');
+            suffixSpan.className = 'text-[#991B1B]';
+            suffixSpan.textContent = suffix;
+            el.appendChild(suffixSpan);
+        }
+    };
+
+    if (target <= 0 || reducedMotion) {
+        renderCounter(target);
+        return;
+    }
+
+    const duration = 1400;
+    const startTime = performance.now();
+
+    const step = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = Math.round(eased * target);
+        renderCounter(current);
+
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        } else {
+            renderCounter(target);
+        }
+    };
+
+    renderCounter(0);
+    window.requestAnimationFrame(step);
+}
+
+function initHomeAnimations() {
+    const revealCards = Array.from(document.querySelectorAll('.reveal-card'));
+    const counters = Array.from(document.querySelectorAll('.stat-counter'));
+    const regionCards = Array.from(document.querySelectorAll('.region-card'));
+
+    if (revealCards.length === 0 && counters.length === 0 && regionCards.length === 0) {
+        return;
+    }
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+        revealCards.forEach((card) => card.classList.add('is-visible'));
+        counters.forEach((counter) => animateStatCounter(counter, true));
+        return;
+    }
+
+    document.documentElement.classList.add('js-reveal-ready');
+
+    if (revealCards.length > 0) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                let batchIndex = 0;
+
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    }
+
+                    const card = entry.target;
+                    const delay = batchIndex * 90;
+                    batchIndex += 1;
+
+                    window.setTimeout(() => {
+                        card.classList.add('is-visible');
+
+                        card.querySelectorAll('.stat-counter').forEach((counter) => {
+                            animateStatCounter(counter, false);
+                        });
+                    }, delay);
+
+                    observer.unobserve(card);
+                });
+            },
+            { threshold: 0.15 }
+        );
+
+        revealCards.forEach((card) => observer.observe(card));
+    } else if (counters.length > 0) {
+        counters.forEach((counter) => animateStatCounter(counter, false));
+    }
+
+    if (regionCards.length > 0 && window.matchMedia('(pointer: fine)').matches) {
+        regionCards.forEach((card) => {
+            card.addEventListener('mousemove', (event) => {
+                if (!card.classList.contains('is-visible')) {
+                    return;
+                }
+
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) {
+                    return;
+                }
+
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                const rotateX = (-y * 5).toFixed(2);
+                const rotateY = (x * 5).toFixed(2);
+
+                card.style.transition = 'transform 0.1s ease-out, box-shadow 0.25s ease, border-color 0.25s ease';
+                card.style.transform = `perspective(800px) translateY(-5px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease';
+                card.style.transform = 'perspective(800px) translateY(0) rotateX(0deg) rotateY(0deg)';
+            });
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initHomeAnimations);

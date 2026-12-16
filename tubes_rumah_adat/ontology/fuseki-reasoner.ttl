@@ -42,5 +42,5 @@
 
 <#base_model_rumah_adat> rdf:type ja:MemoryModel ;
     ja:content [
-        ja:externalContent <file:ontology/rumah_adat.ttl>
+        ja:externalContent <rumah_adat.ttl>
     ] .

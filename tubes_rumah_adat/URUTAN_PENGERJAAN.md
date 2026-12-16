@@ -1,46 +1,42 @@
 # Panduan Urutan Pengerjaan Project — Search Engine Rumah Adat Sumatera Utara
 
-> **Terakhir Diperbarui:** 24 November 2026 (Commit `9d53235` — *Menghubungkan Laravel dengan Fuseki (Integrasi Backend)*)
+> **Terakhir Diperbarui:** 26 November 2026 (Commit `774df70` — *Sinkronisasi penuh PR #54, PR #55, Ontologi Standar + OWL Reasoner, dan README*)
 
-Dokumen ini menjadi **panduan langkah demi langkah** untuk **Kelompok 07** agar semua anggota tahu:
-1. **Tahap mana yang sudah selesai** dan apa yang perlu dirapikan sekarang,
-2. **Siapa mengerjakan apa** sesuai pembagian peran,
-3. **Kontrak file `.rq`, route Laravel, dan skema `ontology/rumah_adat.ttl`** yang dipakai bersama.
+Dokumen ini menjadi **panduan status dan alur pengerjaan** untuk **Kelompok 07** agar seluruh anggota mengetahui:
+1. **Tahap apa saja yang sudah selesai diimplementasikan**,
+2. **Pembagian peran dan hasil kerja masing-masing anggota**,
+3. **Kontrak file `.rq`, route Laravel, konfigurasi reasoner, serta tugas akhir menjelang demo & pengumpulan laporan PDF**.
 
 ---
 
 ## 1. Pembagian Peran Tim (Kelompok 07)
 
-| Role | Nama | Fokus Utama | Output Utama |
+| Role | Nama | Fokus Utama | Output yang Sudah Terwujud |
 | :--- | :--- | :--- | :--- |
-| **Role 1** | **Jeli** | Project Lead & Backend Integration | Kerangka Laravel, `FusekiSparqlService`, Controller, code review & merge branch, kestabilan saat demo |
-| **Role 2** | **Chyntia** | Ontology & RDF Dataset Engineer | Dokumen data bersih, skema ontologi (Protégé/Turtle), file `ontology/rumah_adat.ttl` valid tanpa error |
-| **Role 3** | **Vascha** | SPARQL Query & Semantic Logic Developer | Setup Apache Jena Fuseki, 5 file query `.rq` di `resources/sparql/` (multi-hop, filter, detail, alasan keterkaitan / *match path*) |
-| **Role 4** | **Jona** | UI/UX Designer & Frontend Utama | Tampilan responsif Beranda, Hasil Pencarian (+ badge alasan keterkaitan), & Halaman Detail (+ panel relasi semantik) |
-| **Role 5** | **Patricia Putri** | Knowledge Graph Visualization & QA Tester | Halaman Visualisasi Knowledge Graph interaktif (`Vis.js` / `Cytoscape.js`) & hasil pengujian (QA Checklist) bebas bug |
+| **Role 1** | **Jeli Alvonzo Laia** | Project Lead & Backend Integration | Integrasi `SparqlService`, Controller, Fuzzy/Typo & Singkatan, Live Search API, Ontologi Reasoner (`fuseki-reasoner.ttl` & `reasoning_demo.rq`), `README.md`, & PHPUnit (`16/16` lulus) |
+| **Role 2** | **Chyntia R.A Hutabarat** | Ontology & RDF Dataset Engineer | Skema & dataset `ontology/rumah_adat.ttl` (`3.188 triples`, `7` kelas, `268` entitas, vocabulary `schema:`/`dct:`/`skos:`, aksioma OWL/RDFS lengkap) + validator `cek_ttl.py` |
+| **Role 3** | **Vascha U. Lumbantoruan** | SPARQL Query & Semantic Logic Developer | Setup Apache Jena Fuseki serta koleksi query `.rq` (`stats.rq`, `filters.rq`, `detail.rq`, `search.rq`, `graph.rq`) lulus uji terhadap `ontology/rumah_adat.ttl` |
+| **Role 4** | **Jona Vebrian Gultom** | UI/UX Designer & Frontend Utama | Tampilan responsif Beranda, Hasil Pencarian (+ badge *match path* & skor), serta Halaman Detail (+ panel relasi semantik & auto-foto lokal) |
+| **Role 5** | **Patricia Putri J. S.** | Knowledge Graph, Rekomendasi & QA | Visualisasi interaktif Knowledge Graph `vis-network` (`/graph`, PR #54), navbar menu, Full-Card Clickable, & Rekomendasi *Rumah Adat Terkait* berbasis Property Graph (`related.rq`, PR #55) |
 
 ---
 
-## 2. Cara Kerja Aplikasi Kita (Versi Sederhana)
+## 2. Alur Kerja Sistem & Status Pengerjaan
 
-1. **Chyntia (`SELESAI ✅`):** Sudah menyiapkan pengetahuan terhubung di `ontology/rumah_adat.ttl` (`42` rumah adat beserta suku, marga, bahasa, wilayah bertingkat, ornamen, tradisi, serta kekerabatan marga dan suku).
-2. **Vascha (`5 FILE .rq SELESAI & LULUS UJI ✅`):** Sudah membuat 5 file query di `resources/sparql/` (`stats.rq`, `filters.rq`, `detail.rq`, `search.rq`, `graph.rq`); `search.rq` dan `graph.rq` juga sudah disempurnakan dan seluruhnya lulus uji terhadap `ontology/rumah_adat.ttl` (`3.168 triples`). Tinggal menyalakan server Fuseki (`/rumah_adat`) saat pengujian web.
-3. **Jeli (`SELESAI ✅`):** Sudah menghubungkan Laravel ke Fuseki lewat `App\Services\SparqlService`, mengganti array dummy `getHouses()` di `RumahAdatController`, menambahkan `GET /graph` (*placeholder* netral) & `GET /api/graph`, serta membuat `RumahAdatSparqlTest` (`9/9` lulus).
-4. **Jona (`UI DATA ASLI SELESAI ✅; OPSIONAL FOTO LOKAL`):** `home.blade.php`, `search.blade.php`, dan `detail.blade.php` sudah memakai data asli Fuseki tanpa teks dummy (`DATA AWAL` / *data demonstrasi* dihapus); tinggal menambah file foto rumah adat ke `public/images/rumah-adat/{slug}.jpg` bila dibutuhkan.
-5. **Patricia Putri (`PRIORITAS SEKARANG 🔥`):** Mengisi halaman `/graph` (`resources/views/pages/graph.blade.php`) menggunakan **Vis.js (`vis-network`)** / **Cytoscape.js** dari `/api/graph`, menambahkan tautan **Knowledge Graph** di `layouts/app.blade.php`, filter fokus rumah adat/wilayah, dan menjalankan `QA_CHECKLIST.md`.
-
-### Alur Kerja & Ketergantungan Antar Anggota
+1. **Chyntia (`SELESAI ✅`):** Menyiapkan `ontology/rumah_adat.ttl` (`3.188 triples`, `7` kelas, `268` entitas) lengkap dengan vocabulary standar (`schema:`, `dct:`, `skos:`) dan aksioma OWL (`owl:TransitiveProperty`, `owl:SymmetricProperty`, `owl:inverseOf`, `rdfs:subClassOf`, `rdfs:subPropertyOf`); duplikat lama `dataset/rumah_adat.ttl` sudah dihapus.
+2. **Vascha (`SELESAI ✅`):** Menyusun 5 query utama di `resources/sparql/` (`stats.rq`, `filters.rq`, `detail.rq`, `search.rq`, `graph.rq`) yang seluruhnya tervalidasi terhadap dataset resmi.
+3. **Jeli (`SELESAI ✅`):** Membangun `App\Services\SparqlService` & `RumahAdatController`, menambahkan pencarian cerdas (koreksi typo *hybrid similarity*, ekspansi singkatan daerah/budaya, *Live Instant Search* `/api/search/live`), file reasoner `ontology/fuseki-reasoner.ttl` + `resources/sparql/reasoning_demo.rq` (pembuktian `17 → 42` rumah adat), `README.md` root & project, serta test suite (`16` tests / `152` assertions).
+4. **Jona (`SELESAI ✅; OPSIONAL FOTO LOKAL`):** Menyelesaikan antarmuka `home.blade.php`, `search.blade.php`, dan `detail.blade.php` dengan data asli Fuseki serta *live search UI*; penambahan foto unik per rumah adat di `public/images/rumah-adat/{slug}.jpg` bersifat opsional.
+5. **Patricia (`IMPLEMENTASI UI SELESAI ✅; SISA QA LIVE FUSEKI 🔥`):** Merilis visualisasi *Knowledge Graph* interaktif `vis-network` (`/graph` + `resources/js/app.js` pada PR #54), seluruh kartu pencarian klikable & sistem rekomendasi **"Rumah Adat Terkait"** berbasis *Property Graph* (`related.rq` pada PR #55). Tinggal verifikasi *live* end-to-end dengan server Fuseki aktif + dokumentasi hasil uji untuk laporan.
 
 ```mermaid
 flowchart LR
-    R2["Role 2: Chyntia [SELESAI ✅]<br/>ontology/rumah_adat.ttl (3.168 triples)"] --> R3["Role 3: Vascha [5 .rq LULUS ✅]<br/>Fuseki + resources/sparql/*.rq"]
-    R4P["Role 4: Jona [UI DATA ASLI SELESAI ✅]<br/>Beranda, /search, /detail/{slug}"] --> R1["Role 1: Jeli [SELESAI ✅]<br/>SparqlService + Controller + /api/graph"]
-    R3 --> R1
-    R1 --> R4F["Role 4: Jona<br/>(Opsional) Foto public/images/rumah-adat/"]
-    R1 --> R5["Role 5: Patricia [SEKARANG 🔥]<br/>Visualisasi Graph (/graph) + Navbar"]
-    R4F --> QA["Role 5: Patricia + Semua Tim<br/>QA Testing & Perbaikan Bug"]
-    R5 --> QA
-    QA --> DEMO["Role 1: Jeli<br/>Uji Fuseki Live & Siap Demo"]
+    R2["Role 2: Chyntia [SELESAI ✅]<br/>ontology/rumah_adat.ttl (3.188 triples)"] --> R3["Role 3: Vascha [SELESAI ✅]<br/>5 Query .rq + Fuseki Setup"]
+    R3 --> R1["Role 1: Jeli [SELESAI ✅]<br/>SparqlService, Fuzzy/Live API, Reasoner, README"]
+    R4["Role 4: Jona [SELESAI ✅]<br/>UI Beranda, Search, & Detail"] --> R1
+    R1 --> R5["Role 5: Patricia [SELESAI ✅]<br/>Knowledge Graph (/graph), Full-Card, & related.rq"]
+    R5 --> QA["Semua Tim & Role 5 [TAHAP AKHIR 🔥]<br/>Uji Live Fuseki, Screenshot, & Foto Opsional"]
+    QA --> DEMO["Final [MENJELANG DEADLINE 📄]<br/>Laporan PDF Bab 1-7 & Demo Dosen"]
 ```
 
 ---
@@ -48,128 +44,81 @@ flowchart LR
 ## 3. Posisi Kita Sekarang
 
 - **Sudah selesai (`✅`):**
-  - Struktur repo GitHub dan proyek **Laravel 13 + Tailwind CSS v4 + Vite** + `laravel/boost` & Pint (**Jeli**).
-  - **Ontologi & dataset RDF `ontology/rumah_adat.ttl`** (`3.168 triples`, valid `0` error di `dataset/cek_ttl.py`) (**Chyntia & tim**).
-  - **5 File Query SPARQL di `resources/sparql/`** (PR #53 + commit `6f54bab`): `stats.rq`, `filters.rq`, `detail.rq`, `search.rq`, dan `graph.rq` seluruhnya lulus uji terhadap `ontology/rumah_adat.ttl` (**Vascha**).
-  - **Integrasi Backend Laravel ↔ Fuseki** (`App\Services\SparqlService`, `.env`/`.env.example`, `config/services.php`, `RumahAdatController`, 5 route termasuk `/graph` placeholder & `/api/graph`, serta `RumahAdatSparqlTest` `9` test / `39` assertions lulus) (**Jeli**).
-  - **UI Beranda, Search, & Detail Data Asli** (statistik dinamis & 6 Quick Explore Wilayah di `home.blade.php`, filter dinamis & badge `matchPaths`/skor di `search.blade.php`, detail lengkap ontologi + chip relasi klikable + auto-deteksi foto lokal di `detail.blade.php`) (**Jona**).
-- **Yang harus dikerjakan mulai sekarang (`⏳`):**
-  - Menyalakan server **Apache Jena Fuseki** lokal (`http://localhost:3030`) dengan dataset `/rumah_adat` memuat `ontology/rumah_adat.ttl` (`3.168 triples`) untuk pengujian web langsung (**Jeli / Vascha**).
-  - Halaman Visualisasi Knowledge Graph interaktif (`resources/views/pages/graph.blade.php`), tautan menu navbar di `layouts/app.blade.php`, filter fokus rumah adat/wilayah, dan QA Checklist (`QA_CHECKLIST.md`) (**Patricia Putri**).
-  - *(Opsional)* Penambahan koleksi file foto per rumah adat di `public/images/rumah-adat/{slug}.jpg` (**Jona**).
+  - Fondasi **Laravel 13.43.0 + PHP 8.4.12 + Tailwind CSS v4 + Vite 8** + `laravel/boost` & Pint + aset produksi `public/build/` terkompilasi (`public/hot` bersih).
+  - **Ontologi RDF/OWL `ontology/rumah_adat.ttl`** (`3.188 triples`, `7` kelas, `268` entitas, vocabulary `schema:`/`dct:`/`skos:`, `12 ObjectProperty`, `9 DatatypeProperty`, aksioma `owl:TransitiveProperty`, `owl:SymmetricProperty`, `owl:inverseOf`, `0` error di `dataset/cek_ttl.py`) dan penghapusan file usang `dataset/rumah_adat.ttl`.
+  - **Konfigurasi Reasoner & Bukti Inferensi:** `ontology/fuseki-reasoner.ttl` (`OWLFBRuleReasoner`, endpoint `/rumah_adat_reasoned/query`) dan `resources/sparql/reasoning_demo.rq` (teruji via `owlrl`: *asserted* `17` → *OWL RL reasoned* `42` rumah adat).
+  - **7 File Query SPARQL di `resources/sparql/`:** `stats.rq`, `filters.rq`, `detail.rq`, `search.rq`, `graph.rq`, `related.rq` (PR #55), dan `reasoning_demo.rq`.
+  - **Backend Laravel Lengkap:** `App\Services\SparqlService`, `RumahAdatController`, 6 route (`routes/web.php`), pencarian typo/singkatan + Cache `ontology_dictionary`, `/api/search/live`, `getRelatedHouses()` (*Property Graph*), & `/api/graph`.
+  - **Frontend Lengkap:** Beranda + *live dropdown* (`home.blade.php`), pencarian + filter dinamis + *full-card clickable* (`search.blade.php`), profil detail + *"Rumah Adat Terkait"* (`detail.blade.php`), serta visualisasi *Knowledge Graph* interaktif `vis-network` (`graph.blade.php` + `resources/js/app.js` + navbar `layouts/app.blade.php`).
+  - **Dokumentasi & Pengujian:** Root [`../README.md`](../README.md), [`README.md`](README.md), serta `php artisan test` (**`16` tests / `152` assertions** lulus).
+- **Yang harus diselesaikan sekarang (`⏳`):**
+  - Menyalakan server **Apache Jena Fuseki** lokal (`http://localhost:3030`) dengan dataset `/rumah_adat` dan `/rumah_adat_reasoned` untuk **pengujian live di browser** dan mengambil tangkapan layar hasil demo & reasoning untuk **Laporan PDF Bab 1–7 + Lampiran**.
+  - *(Opsional)* Mengisi koleksi foto per rumah adat ke `public/images/rumah-adat/{slug}.jpg`.
 
 ---
 
-## 4. Urutan Pengerjaan Dari Awal Sampai Akhir
-
----
+## 4. Ringkasan Tahapan Proyek (Fase 0 – Fase 7)
 
 ### FASE 0 — Persiapan Awal & Fondasi Proyek `[STATUS: SUDAH SELESAI ✅]`
-*Pelaksana utama: **Jeli** & **Jona***
+- Kerangka Laravel 13, Tailwind CSS v4, Vite 8, `vis-network`, dan layout utama (`layouts/app.blade.php`) siap dan aset produksi sudah ter-build di `public/build/`.
 
-1. Kerangka Laravel 13, Tailwind CSS v4, Vite, dan layout dasar (`layouts/app.blade.php`) sudah siap.
-
----
-
-### FASE 1 — Kontrak Data & Skema Ontologi Final `[STATUS: SUDAH SELESAI ✅]`
-*Acuan resmi untuk seluruh tim:*
-
-1. **Route yang Sudah Aktif (`routes/web.php`):**
+### FASE 1 — Kontrak Data, Route, & Skema Ontologi `[STATUS: SUDAH SELESAI ✅]`
+1. **6 Route Aktif (`routes/web.php`):**
    - `GET /` → `home` (`RumahAdatController@index`)
    - `GET /search` → `search` (`RumahAdatController@search`)
-   - `GET /detail/{slug}` → `detail` (`RumahAdatController@detail`) *(perhatikan: URL `/detail/{slug}`, bukan `/rumah-adat/{slug}`)*
-   - `GET /graph` → `graph` (`RumahAdatController@graph` — placeholder siap diisi Patricia)
+   - `GET /api/search/live` → `api.search.live` (`RumahAdatController@liveSearch`)
+   - `GET /detail/{slug}` → `detail` (`RumahAdatController@detail`) *(URL `/detail/{slug}`)*
+   - `GET /graph` → `graph` (`RumahAdatController@graph`)
    - `GET /api/graph` → `api.graph` (`RumahAdatController@apiGraph`)
-2. **7 Kelas Inti di `ontology/rumah_adat.ttl` (`@prefix ra: <http://example.org/ontology/rumah-adat#> .`):**
-   - `ra:RumahAdat` (`42`), `ra:Suku` (`15`), `ra:Marga` (`107`), `ra:BahasaDaerah` (`13`), `ra:Wilayah` (`61`), `ra:Tradisi` (`17`), `ra:Ornamen` (`13`).
-   - Seluruh `267` individu memiliki `ra:nama` dan `rdfs:label`.
-3. **11 Object Properties & 9 Datatype Properties:**
-   - Object: `ra:berasalDariWilayah`, `ra:bagianDariWilayah` (`owl:TransitiveProperty`), `ra:dimilikiOlehSuku`, `ra:memilikiMarga`, `ra:menggunakanBahasa`, `ra:memilikiOrnamen`, `ra:memilikiTradisi`, `ra:menuturkanBahasa`, `ra:bagianDariSuku`, `ra:berkerabatDenganMarga` (`owl:SymmetricProperty`), `ra:berkerabatDenganSuku` (`owl:SymmetricProperty`).
-   - Datatype pada `RumahAdat`: `ra:nama`, `ra:namaAlternatif`, `ra:sejarah`, `ra:fungsi`, `ra:ciriArsitektur`, `ra:bentukAtap`, `ra:bahanBangunan`, `ra:maknaFilosofis`, `ra:referensi`. *(Foto disediakan di `public/images/rumah-adat/`, bukan dari TTL).*
-
----
+2. **7 Kelas Inti & `268` Entitas di `ontology/rumah_adat.ttl`:**
+   - `ra:RumahAdat` (`42`, `rdfs:subClassOf schema:LandmarksOrHistoricalBuildings`), `ra:Suku` (`15`), `ra:Marga` (`107`), `ra:BahasaDaerah` (`13`, `rdfs:subClassOf schema:Language`), `ra:Wilayah` (`61`, `rdfs:subClassOf schema:AdministrativeArea`), `ra:Tradisi` (`17`, `rdfs:subClassOf schema:Event`), `ra:Ornamen` (`13`, `rdfs:subClassOf schema:VisualArtwork`).
+3. **12 Object Properties & 9 Datatype Properties + Vocabulary Standar (`schema:`, `dct:`, `skos:`):**
+   - Object: `ra:berasalDariWilayah` (`rdfs:subPropertyOf schema:containedInPlace`), `ra:bagianDariWilayah` (`owl:TransitiveProperty`), `ra:dimilikiOlehSuku`, `ra:memilikiRumahAdat` (`owl:inverseOf ra:dimilikiOlehSuku`), `ra:memilikiMarga`, `ra:menggunakanBahasa`, `ra:memilikiOrnamen`, `ra:memilikiTradisi`, `ra:menuturkanBahasa`, `ra:bagianDariSuku`, `ra:berkerabatDenganMarga` (`owl:SymmetricProperty`), `ra:berkerabatDenganSuku` (`owl:SymmetricProperty`).
+   - Datatype pada `RumahAdat`/`owl:Thing`: `ra:nama` (`rdfs:subPropertyOf schema:name, rdfs:label`), `ra:namaAlternatif` (`rdfs:subPropertyOf skos:altLabel`), `ra:sejarah` (`rdfs:subPropertyOf dct:description`), `ra:fungsi`, `ra:ciriArsitektur`, `ra:bentukAtap`, `ra:bahanBangunan`, `ra:maknaFilosofis`, `ra:referensi`.
 
 ### FASE 2 — Pengolahan Data & Validasi `ontology/rumah_adat.ttl` `[STATUS: SUDAH SELESAI ✅]`
-*Pelaksana utama: **Chyntia** & tim*
+- Dataset final `ontology/rumah_adat.ttl` (**`3.188` triples**) lolos `python dataset/cek_ttl.py` (`0` error), dan file lama `dataset/rumah_adat.ttl` telah dihapus bersih.
 
-1. File `ontology/rumah_adat.ttl` sudah final (`3.168 triples`) dan lolos `python dataset/cek_ttl.py` (`0` error).
-2. **Catatan file kembar:** Gunakan selalu **`ontology/rumah_adat.ttl` (`3.168 triples`)**, jangan gunakan salinan lama `dataset/rumah_adat.ttl` (`2.739 triples`) — sebaiknya hapus `dataset/rumah_adat.ttl` saat bersih-bersih repo.
+### FASE 3 — UI Dasar Beranda, Search, & Detail `[STATUS: SUDAH SELESAI ✅]`
+- Halaman `home.blade.php`, `search.blade.php`, dan `detail.blade.php` selesai dibangun dengan palet heritage (`#192235`, `#B51A28`, `#FFA586`, `#FFF9F5`, `#FFF4ED`).
 
----
+### FASE 4 — Setup Apache Jena Fuseki, 7 Query SPARQL, & Reasoner `[STATUS: SUDAH SELESAI ✅]`
+- **7 File Query (`resources/sparql/`):**
+  - `stats.rq`: menghitung jumlah entitas 7 kelas (`7` baris).
+  - `filters.rq`: menarik `226` opsi filter sidebar.
+  - `detail.rq`: menarik `9` atribut datatype + `6` `GROUP_CONCAT` relasi (`42/42` rumah).
+  - `search.rq`: query pencarian *multi-hop* 11 cabang `UNION` (skor `55`–`100`) + `?matchPath`.
+  - `graph.rq`: triplet graf 7 kelas (`LIMIT 600`, bebas TBox).
+  - `related.rq`: rekomendasi *Property Graph* 8 cabang `UNION` berbobot (`35`, `25`, `20`, `20`, `18`, `15`, `12`, `12`).
+  - `reasoning_demo.rq`: uji *Before vs After Reasoning* (`17` → `42` rumah adat).
+- **Konfigurasi Reasoner Fuseki:** `ontology/fuseki-reasoner.ttl` (`OWLFBRuleReasoner` untuk `/rumah_adat_reasoned/query`).
 
-### FASE 3 — Pembuatan UI Prototype Halaman Beranda, Search, & Detail `[STATUS: SUDAH SELESAI ✅]`
-*Pelaksana utama: **Jona** (PR #50, #51, #52)*
+### FASE 5 — Integrasi Backend, Pencarian Cerdas, & Rekomendasi Graf `[STATUS: SUDAH SELESAI ✅]`
+- `App\Services\SparqlService` terhubung penuh ke Fuseki (dengan *graceful fallback* jika offline), mendukung koreksi typo multi-kata & akronim daerah (`ontology_dictionary` cache), *live search* `/api/search/live`, rekomendasi `getRelatedHouses()`, serta `/api/graph` (penuh & fokus `?focus=`/`?q=`).
 
-1. `home.blade.php`, `search.blade.php`, dan `detail.blade.php` sudah dibuat lengkap beserta filter dasar dan prototype visualisasi 3 node.
+### FASE 6 — Knowledge Graph Interaktif & Penyempurnaan UI/UX `[STATUS: SUDAH SELESAI ✅]`
+- **PR #54:** Halaman `/graph` (`graph.blade.php` + `resources/js/app.js` dengan `vis-network`) dilengkapi legenda 7 kelas klikable, kontrol zoom/fit/fisika, filter fokus & kata kunci, dan panel inspektor node + tautan ke detail/pencarian, serta menu **Knowledge Graph** di `layouts/app.blade.php`.
+- **PR #55:** Seluruh card rumah adat di `search.blade.php` (SSR maupun JS `renderCards()`) dapat diklik langsung ke `/detail/{slug}`, dan halaman `detail.blade.php` menampilkan section **05 — Related Heritage (`Rumah Adat Terkait`)** berbasis rekomendasi *Property Graph*.
 
----
-
-### FASE 4 — Setup Apache Jena Fuseki & Query SPARQL (`.rq`) `[STATUS: 5 FILE .rq SELESAI & LULUS UJI ✅]`
-*Pelaksana utama: **Vascha** (PR #53 + penyempurnaan `search.rq` & `graph.rq`)*
-
-#### Yang Sudah Selesai & Lulus Uji (`resources/sparql/`):
-- `stats.rq`: menghitung `42` RumahAdat, `15` Suku, `107` Marga, `61` Wilayah, `17` Tradisi, `13` Ornamen, `13` BahasaDaerah (**Lulus 100%**).
-- `filters.rq`: mengambil `226` opsi filter kategori `suku`, `wilayah`, `tradisi`, `ornamen`, `bahasa`, `marga` (**Lulus 100%**).
-- `detail.rq`: menarik seluruh atribut lengkap + 6 `GROUP_CONCAT` relasi untuk 1 rumah adat (**Lulus pada 42/42 rumah adat**).
-- `search.rq`: query pencarian *multi-hop* 11 cabang `UNION` (skor `55`–`100`: nama rumah, marga langsung/berkerabat, nama alternatif, suku langsung/berkerabat, wilayah transitif, bahasa, tradisi, ornamen, serta deskripsi/arsitektur) dengan `BIND(LCASE("laia") AS ?ql)` dan `FILTER(?ql != "" && CONTAINS(...))` di luar `UNION` (**Lulus: `"laia"` `36` baris / `4` rumah, `"maena"` `7` baris / `4` rumah, `"Sopo Godang"` `11` baris / `7` rumah, `"Arsitektur"` `20` baris / `18` rumah, `"Kabupaten Toba"` `8` baris / `3` rumah, `""` `0` baris**).
-- `graph.rq`: query triplet graf 7 kelas domain dengan prioritas edge `RumahAdat` (`?priority`), `ORDER BY`, dan `LIMIT 600` tanpa triple TBox `rdfs:domain`/`rdfs:range` (**Lulus: `600` baris, `0` `"Entity"`, mencakup seluruh `42` `RumahAdat`**).
-
-#### Verifikasi Server Fuseki Sebelum Integrasi Penuh:
-1. **Pastikan Dataset di Fuseki UI (`http://localhost:3030`):**
-   - Upload **`ontology/rumah_adat.ttl`** ke dataset `/rumah_adat` (*Persistent*) dan pastikan `3.168 triples` terbaca serta kelima file `.rq` di `resources/sparql/` jalan lancar saat diuji di tab SPARQL Query Fuseki.
-
----
-
-### FASE 5 — Menghubungkan Laravel dengan Fuseki (Integrasi Backend) `[STATUS: SUDAH SELESAI ✅]`
-*Pelaksana utama: **Jeli***
-
-1. **Konfigurasi Triplestore:**
-   - `FUSEKI_BASE_URL`, `FUSEKI_DATASET`, dan `FUSEKI_SPARQL_ENDPOINT` sudah ditambahkan di `.env` & `.env.example`, lalu didaftarkan sebagai `services.fuseki` di `config/services.php`.
-2. **Buat `App\Services\SparqlService` (`app/Services/SparqlService.php`):**
-   - Membaca kelima template `.rq` dari `resources/sparql/` (`stats.rq`, `filters.rq`, `search.rq`, `detail.rq`, `graph.rq`) + `getFeaturedRegions()` untuk wilayah utama.
-   - Mensanitasi input `q` dan filter, serta mengirim `Http::asForm()->post(...)` ke endpoint `/rumah_adat/query` dengan header `Accept: application/sparql-results+json` dalam blok `try-catch`.
-   - Mengelompokkan hasil `search.rq` per URI rumah adat (`matchPaths` + `relevanceScore` tertinggi), mendukung query kosong `q=""` + filter lintas kategori (`ra:bagianDariWilayah*`), memetakan `slug` ↔ `ra:rumah_...`, menjaga keutuhan koma pada nama wilayah via `" || "`, serta mendukung foto lokal `public/images/rumah-adat/{slug}.*` (`resolveHouseImage()`).
-3. **Update Controller, Route, & Test (`routes/web.php`, `RumahAdatController.php`, `tests/Feature/RumahAdatSparqlTest.php`):**
-   - Array dummy `getHouses()` dihapus total; diganti injeksi `SparqlService` pada `index()`, `search()`, `detail()`, `graph()`, dan `apiGraph()`.
-   - Ke-5 route (`/`, `/search`, `/detail/{slug}`, `/graph`, `/api/graph`) sudah terdaftar dan teruji (`9` test / `39` assertions lulus via `Http::fake`).
-
----
-
-### FASE 6 — Penyempurnaan UI Data Asli & Visualisasi Knowledge Graph Interaktif `[STATUS: JONA SELESAI ✅ — PATRICIA SIAP KERJAKAN 🔥]`
-*Pelaksana utama: **Jona** (UI Data Asli) & **Patricia Putri** (Knowledge Graph)*
-
-#### Yang Dikerjakan Jona `[SUDAH SELESAI ✅]`:
-1. **Beranda (`home.blade.php`):** Angka statistik (`$stats`), pencarian populer, kartu *Cultural Discovery* (`Arsitektur`, `Maena`, `Gorga`), serta `6` kartu *Quick Explore Wilayah* (`getFeaturedRegions()`) sudah terhubung ke data asli Fuseki.
-2. **Hasil Pencarian (`search.blade.php`):** Label `DATA AWAL` dihapus, **Badge Alasan Keterkaitan (`matchPaths`)** & skor relevansi tampil pada tiap kartu, serta sidebar filter terhubung ke opsi dinamis (`Marga`, `Suku`, `Wilayah`, `Tradisi`, `Ornamen`, `Bahasa Daerah`).
-3. **Halaman Detail (`detail.blade.php`):** Seluruh field ontologi (`namaAlternatif`, `bentukAtap`, `bahanBangunan`, `sejarah`, `fungsi`, `ciriArsitektur`, `maknaFilosofis`, `referensi`) serta relasi klikable ke `/search` dan ringkasan relasi + tautan `/graph?focus={slug}` sudah terpasang tanpa teks *"data demonstrasi"*. *(Opsional: tinggal menaruh foto `{slug}.jpg` di `public/images/rumah-adat/` bila ingin menampilkan foto unik per rumah adat.)*
-
-#### Yang Dikerjakan Patricia Putri `[PRIORITAS SEKARANG 🔥]`:
-1. **Halaman `/graph` (`resources/views/pages/graph.blade.php`) & Navbar:**
-   - Saat ini `graph.blade.php` masih sengaja berupa *placeholder* netral (`ENDPOINT API SIAP`) dan `layouts/app.blade.php` belum ditambah menu baru agar tidak menimpa pekerjaan Patricia.
-   - Tambahkan tautan menu **Knowledge Graph** (`/graph`) di `layouts/app.blade.php` dan pasang **Vis.js (`vis-network`)** atau **Cytoscape.js**.
-2. **Visualisasi Dinamis dari `/api/graph`:**
-   - Bedakan warna node untuk 7 kelas (`RumahAdat`, `Suku`, `Marga`, `Wilayah`, `BahasaDaerah`, `Tradisi`, `Ornamen`) dan tampilkan label relasi pada garisnya.
-   - Tambahkan interaktivitas: klik node untuk melihat info singkat / pindah ke `/detail/{slug}`, zoom, pan, serta filter fokus per rumah adat atau per wilayah.
-
----
-
-### FASE 7 — Pengujian Menyeluruh (QA), Perbaikan Bug, & Persiapan Demo
-*Pelaksana utama: **Patricia Putri** (QA) + **Jeli** (Final Merge) + **Semua Anggota***
-
-1. **QA Multi-Hop oleh Patricia (`QA_CHECKLIST.md`):**
-   - Uji pencarian via **Suku**, **Marga langsung & Marga kerabat** (mis. `"Laia"`, `"Harahap"`, `"Ginting"`, `"Tengku"`), **Bahasa**, **Wilayah induk** (`"Kabupaten Toba"`, `"Kabupaten Samosir"` via `bagianDariWilayah*`), **Tradisi** (`"Maena"`, `"Hombo Batu"`), dan **Ornamen** (`"Gorga"`).
-   - Uji *empty state*, responsivitas mobile/desktop, foto di `public/images/rumah-adat/`, serta interaksi `/graph`.
-2. **Finalisasi Oleh Jeli:**
-   - Merge seluruh PR ke `main`, hapus file sisa `dataset/rumah_adat.ttl` dan `public/hot`, jalankan `npm run build`, tambahkan Feature Test di `tests/Feature/`, dan pastikan Fuseki + Laravel siap demo.
+### FASE 7 — Verifikasi Otomatis, Dokumentasi, Uji Live, & Pengumpulan `[STATUS: PENGUJIAN OTOMATIS SELESAI ✅ — SISA UJI LIVE & LAPORAN ⏳]`
+1. **Sudah selesai (`✅`):**
+   - `php artisan test` lulus **`16` tests (`152` assertions)** via `Http::fake`.
+   - `python dataset/cek_ttl.py` lulus (`3.188` triples, `0` error).
+   - `README.md` (root repo & `tubes_rumah_adat/`) diperbarui lengkap.
+   - `npm run build` selesai dan `public/hot` sudah bersih.
+2. **Sisa tugas akhir (`⏳`):**
+   - Nyalakan Fuseki live (`/rumah_adat` & `/rumah_adat_reasoned`) + `php artisan serve`, lakukan QA langsung seluruh fitur di browser (termasuk uji query `reasoning_demo.rq` di kedua dataset Fuseki).
+   - *(Opsional)* Tambahkan koleksi foto `{slug}.jpg` di `public/images/rumah-adat/`.
+   - Susun **Laporan Tugas Besar (Bab 1–7 + Lampiran)** beserta screenshot aplikasi, graf `/graph`, dan bukti *Before vs After Reasoning*, lalu siapkan demo dosen.
 
 ---
 
 ## 5. Ringkasan Cepat: "Sekarang Saya Harus Ngapain?"
 
-| Anggota | Yang Sudah Selesai ✅ | Fokus Tugas Sekarang 🔥 | Tugas Akhir (Menjelang Demo) |
-| :--- | :--- | :--- | :--- |
-| **Chyntia** | `ontology/rumah_adat.ttl` final (`3.168 triples`) | Hapus duplikat lama `dataset/rumah_adat.ttl` + bantu cek data jika ada temuan | Perbaiki data RDF bila ditemukan bug saat QA |
-| **Vascha** | 5 file `.rq` di `resources/sparql/` selesai & lulus uji (`stats`, `filters`, `detail`, `search`, `graph`) | Pastikan Fuseki `/rumah_adat` aktif memuat `ontology/rumah_adat.ttl` untuk integrasi Laravel | Optimalkan query *multi-hop* & *match path* saat QA |
-| **Jeli** | `SparqlService`, Controller, route `/graph` & `/api/graph`, `RumahAdatSparqlTest` (`9/9` lulus) | Uji live end-to-end dengan server Fuseki + merge PR Patricia | Final merge ke `main`, build aset, jaga demo |
-| **Jona** | UI Beranda, `/search`, & `/detail/{slug}` tersambung data asli tanpa dummy | *(Opsional)* Lengkapi foto lokal `{slug}.jpg` di `public/images/rumah-adat/` | Perbaiki UI/responsivitas berdasarkan catatan QA |
-| **Patricia Putri** | Endpoint `/api/graph` siap dipakai | Isi `graph.blade.php` (`Vis.js` / `Cytoscape.js`) + menu navbar di `layouts/app.blade.php` + filter fokus rumah/wilayah | Susun & jalankan `QA_CHECKLIST.md` penuh sampai bebas bug |
+| Anggota | Yang Sudah Selesai ✅ | Tugas Terakhir Menjelang Demo & Laporan 🔥 |
+|---|---|---|
+| **Chyntia** | `ontology/rumah_adat.ttl` (`3.188 triples`), vocabulary `schema:`/`dct:`/`skos:`, aksioma OWL/RDFS, penghapusan `dataset/rumah_adat.ttl` | Siapkan ringkasan skema 7 kelas, `12 ObjectProperty`, `9 DatatypeProperty`, dan statistik data untuk **Bab 2 & Bab 3 Laporan** |
+| **Vascha** | 5 file `.rq` inti (`stats`, `filters`, `detail`, `search`, `graph`) + kesiapan query Fuseki | Jalankan demo query di Fuseki `/rumah_adat` vs `/rumah_adat_reasoned` (`reasoning_demo.rq`) & ambil screenshot **Bab 5** |
+| **Jeli** | `SparqlService`, Controller, Fuzzy/Abbreviation, Live Search, `fuseki-reasoner.ttl`, `README.md`, `16/16` PHPUnit | Pastikan Fuseki + `php artisan serve` berjalan mulus di laptop demo & koordinasi finalisasi branch `main` |
+| **Jona** | UI Beranda, `/search`, & `/detail/{slug}` tersambung data asli tanpa dummy | *(Opsional)* Tambah foto lokal di `public/images/rumah-adat/{slug}.jpg` + bantu rapikan tampilan/screenshot untuk laporan |
+| **Patricia Putri** | Visualisasi Knowledge Graph (`/graph`, PR #54), Full-Card Search & Rekomendasi *Rumah Adat Terkait* (`related.rq`, PR #55) | Lakukan **QA akhir end-to-end di browser saat Fuseki menyala** (cek Search, Detail, Rekomendasi, & Console `/graph`) dan dokumentasikan hasilnya |

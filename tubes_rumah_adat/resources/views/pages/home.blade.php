@@ -8,13 +8,13 @@
      1. HERO SECTION
 ========================================================= --}}
 <section
-    class="relative z-30 flex min-h-[680px] items-center justify-center bg-[#192235] px-6 py-24 text-center text-white md:min-h-[760px]"
+    class="relative flex min-h-[620px] items-center justify-center bg-[#192235] px-6 pb-28 pt-24 text-center text-white md:min-h-[680px] md:pb-32"
     style="background-image: url('{{ asset('images/rumah-adat/hero-rumah-adat.jpeg') }}');
            background-size: cover;
            background-position: center;"
 >
 
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         {{-- DARK OVERLAY --}}
         <div class="absolute inset-0 bg-[#192235]/55"></div>
 
@@ -22,23 +22,21 @@
         <div class="absolute inset-0 bg-gradient-to-t from-[#192235]/90 via-transparent to-[#192235]/40"></div>
     </div>
 
-    <div class="relative z-30 mx-auto w-full max-w-5xl">
+    <div class="relative mx-auto w-full max-w-5xl">
 
-        <span class="mb-7 inline-flex items-center rounded-full border border-[#FFA586]/40 bg-[#561A2E]/60 px-5 py-2 text-sm font-medium tracking-wide text-[#FFA586]">
-            Eksplorasi Warisan Budaya Sumatera Utara
-        </span>
+        <div class="relative z-10">
+            <h1 class="mx-auto mb-7 max-w-4xl text-4xl font-bold leading-tight tracking-tight md:text-6xl lg:text-7xl">
+                Jelajahi Warisan
+                <span class="text-[#FFA586]">Rumah Adat</span>
+                Sumatera Utara
+            </h1>
 
-        <h1 class="mx-auto mb-7 max-w-4xl text-4xl font-bold leading-tight tracking-tight md:text-6xl lg:text-7xl">
-            Jelajahi Warisan
-            <span class="text-[#FFA586]">Rumah Adat</span>
-            Sumatera Utara
-        </h1>
-
-        <p class="mx-auto mb-11 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
-            Temukan kekayaan arsitektur, sejarah, filosofi,
-            dan keterkaitan budaya rumah adat Sumatera Utara
-            melalui teknologi pencarian berbasis semantik.
-        </p>
+            <p class="mx-auto mb-11 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
+                Temukan kekayaan arsitektur, sejarah, filosofi,
+                dan keterkaitan budaya rumah adat Sumatera Utara
+                melalui teknologi pencarian berbasis semantik.
+            </p>
+        </div>
 
         {{-- SEARCH BAR + LIVE DROPDOWN --}}
         <div id="home-search-wrapper" class="relative z-40 mx-auto w-full max-w-3xl">
@@ -96,7 +94,7 @@
         </div>
 
         {{-- POPULAR SEARCH --}}
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div class="relative z-10 mt-7 flex flex-wrap items-center justify-center gap-3">
 
             <span class="text-sm text-white/70">
                 Pencarian populer:
@@ -116,7 +114,7 @@
     </div>
 
     {{-- BOTTOM DECORATIVE LINE --}}
-    <div class="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#561A2E] via-[#FFA586] to-[#B51A28]"></div>
+    <div class="pointer-events-none absolute bottom-0 left-0 z-0 h-1 w-full bg-gradient-to-r from-[#561A2E] via-[#FFA586] to-[#B51A28]"></div>
 
 </section>
 
@@ -124,26 +122,30 @@
 {{-- =========================================================
      2. DATASET STATISTICS
 ========================================================= --}}
-<section class="relative z-20 mx-auto -mt-10 max-w-6xl px-6">
+<section class="relative z-20 mx-auto -mt-14 max-w-6xl px-6">
 
     @php
         $statistics = [
             [
+                'key' => 'rumah',
                 'number' => $stats['RumahAdat'] ?? 0,
                 'label' => 'Rumah Adat',
                 'description' => 'Warisan arsitektur',
             ],
             [
+                'key' => 'suku',
                 'number' => $stats['Suku'] ?? 0,
                 'label' => 'Suku',
                 'description' => 'Identitas masyarakat',
             ],
             [
+                'key' => 'wilayah',
                 'number' => $stats['Wilayah'] ?? 0,
                 'label' => 'Wilayah',
                 'description' => 'Persebaran budaya',
             ],
             [
+                'key' => 'marga',
                 'number' => $stats['Marga'] ?? 0,
                 'label' => 'Marga',
                 'description' => 'Hubungan kekerabatan',
@@ -151,22 +153,63 @@
         ];
     @endphp
 
-    <div class="grid grid-cols-2 gap-4 rounded-3xl border border-gray-100 bg-white p-6 shadow-xl md:grid-cols-4 md:p-8">
+    <div class="grid grid-cols-2 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xl shadow-slate-950/10 ring-1 ring-black/5 md:grid-cols-4">
 
         @foreach ($statistics as $stat)
 
-            <div class="flex flex-col items-center justify-center border-gray-100 p-4 text-center md:border-r last:border-r-0">
+            @php
+                $cellBorder = match ($loop->index) {
+                    0 => 'border-b border-r border-stone-200/75 md:border-b-0 md:border-r',
+                    1 => 'border-b border-stone-200/75 md:border-b-0 md:border-r',
+                    2 => 'border-r border-stone-200/75',
+                    default => '',
+                };
+            @endphp
 
-                <h3 class="text-3xl font-bold text-[#192235] md:text-4xl">
-                    {{ $stat['number'] }}
-                    <span class="text-[#B51A28]">+</span>
+            <div class="reveal-card {{ $cellBorder }} flex flex-col items-center justify-center px-5 py-7 text-center md:px-6 md:py-8">
+
+                <span class="mb-3.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF4ED] text-[#B51A28] ring-1 ring-[#FFA586]/45 shadow-xs">
+                    @if ($stat['key'] === 'rumah')
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 10.5 12 3l9 7.5" />
+                            <path d="M5 9.5V20h14V9.5" />
+                            <path d="M9.5 20v-5.5a2.5 2.5 0 0 1 5 0V20" />
+                        </svg>
+                    @elseif ($stat['key'] === 'suku')
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="3.5" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a3.5 3.5 0 0 1 0 6.74" />
+                        </svg>
+                    @elseif ($stat['key'] === 'wilayah')
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 21s-6-5.686-6-11a6 6 0 1 1 12 0c0 5.314-6 11-6 11Z" />
+                            <circle cx="12" cy="10" r="2.25" />
+                        </svg>
+                    @else
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="5.5" r="2.5" />
+                            <circle cx="6.5" cy="18" r="2.5" />
+                            <circle cx="17.5" cy="18" r="2.5" />
+                            <path d="M12 8v4m0 0-4 3.5m4-3.5 4 3.5" />
+                        </svg>
+                    @endif
+                </span>
+
+                <h3 class="text-3xl font-extrabold tabular-nums tracking-tight text-[#192235] md:text-4xl">
+                    <span
+                        class="stat-counter"
+                        data-target="{{ (int) $stat['number'] }}"
+                        data-suffix="+"
+                    >{{ $stat['number'] }}<span class="text-[#991B1B]">+</span></span>
                 </h3>
 
-                <p class="mt-2 font-semibold text-[#192235]">
+                <p class="mt-2 text-sm font-bold text-[#192235]">
                     {{ $stat['label'] }}
                 </p>
 
-                <p class="mt-1 text-xs text-gray-500">
+                <p class="mt-1 text-xs text-stone-500">
                     {{ $stat['description'] }}
                 </p>
 
@@ -175,10 +218,6 @@
         @endforeach
 
     </div>
-
-    <p class="mt-3 text-center text-xs text-gray-400">
-        Statistik real-time dari endpoint Apache Jena Fuseki (ontologi rumah adat Sumatera Utara).
-    </p>
 
     @if (! ($fusekiAvailable ?? true))
         <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-center text-xs text-amber-800">
@@ -198,11 +237,7 @@
     <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
 
         <div>
-            <span class="text-xs font-bold tracking-widest text-[#B51A28]">
-                EXPLORE BY REGION
-            </span>
-
-            <h2 class="mt-3 text-3xl font-bold text-[#192235] md:text-4xl">
+            <h2 class="text-3xl font-bold tracking-tight text-[#192235] md:text-4xl">
                 Jelajahi Berdasarkan Wilayah
             </h2>
 
@@ -214,7 +249,7 @@
 
         <a
             href="{{ route('search') }}"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-[#B51A28] transition hover:text-[#561A2E]"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-[#991B1B] transition hover:text-[#561A2E]"
         >
             Jelajahi Semua
             <span>→</span>
@@ -224,84 +259,81 @@
 
     @php
         $regions = ! empty($featuredRegions)
-            ? collect($featuredRegions)->values()->map(function (array $region, int $index): array {
+            ? collect($featuredRegions)->values()->map(function (array $region): array {
                 return [
                     'name' => $region['name'],
-                    'description' => $region['count'] . ' rumah adat terdaftar di ontologi',
+                    'badge' => $region['count'] . ' Rumah Adat',
                     'keyword' => $region['keyword'],
-                    'number' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
                 ];
             })->all()
             : [
                 [
                     'name' => 'Kabupaten Langkat',
-                    'description' => 'Balai adat dan rumah Melayu pesisir',
+                    'badge' => 'Melayu Pesisir Timur',
                     'keyword' => 'Kabupaten Langkat',
-                    'number' => '01',
                 ],
                 [
                     'name' => 'Kabupaten Karo',
-                    'description' => 'Arsitektur rumah komunal Siwaluh Jabu',
+                    'badge' => 'Arsitektur Siwaluh Jabu',
                     'keyword' => 'Kabupaten Karo',
-                    'number' => '02',
                 ],
                 [
                     'name' => 'Kabupaten Mandailing Natal',
-                    'description' => 'Bagas Godang dan Sopo Godang klasik',
+                    'badge' => 'Tradisi Bagas Godang',
                     'keyword' => 'Kabupaten Mandailing Natal',
-                    'number' => '03',
                 ],
                 [
                     'name' => 'Kabupaten Nias Selatan',
-                    'description' => 'Omo Hada & Omo Sebua tahan gempa',
+                    'badge' => 'Omo Hada & Omo Sebua',
                     'keyword' => 'Kabupaten Nias Selatan',
-                    'number' => '04',
                 ],
                 [
                     'name' => 'Kabupaten Toba',
-                    'description' => 'Warisan Rumah Bolon pesisir Danau Toba',
+                    'badge' => 'Rumah Bolon Danau Toba',
                     'keyword' => 'Kabupaten Toba',
-                    'number' => '05',
                 ],
                 [
                     'name' => 'Kabupaten Samosir',
-                    'description' => 'Pusat perkampungan Huta Batak Toba',
+                    'badge' => 'Perkampungan Huta Batak',
                     'keyword' => 'Kabupaten Samosir',
-                    'number' => '06',
                 ],
             ];
     @endphp
 
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
         @foreach ($regions as $region)
 
             <a
                 href="{{ route('search', ['wilayah' => [$region['keyword']]]) }}"
-                class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FFA586] hover:shadow-xl"
+                class="reveal-card region-card group flex flex-col justify-between rounded-xl border border-stone-200/90 bg-white p-6 transition-all duration-200 hover:border-red-800/40 hover:shadow-md"
             >
 
-                <div class="flex items-start justify-between">
+                <div class="flex items-center justify-between gap-3">
 
-                    <span class="text-sm font-bold tracking-widest text-[#B51A28]">
-                        {{ $region['number'] }}
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#991B1B]/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 21s-6-5.686-6-11a6 6 0 1 1 12 0c0 5.314-6 11-6 11Z" />
+                            <circle cx="12" cy="10" r="2.25" />
+                        </svg>
+                        Sumatera Utara
                     </span>
 
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFA586]/20 text-xl text-[#B51A28] transition group-hover:bg-[#B51A28] group-hover:text-white">
+                    <span class="text-base text-stone-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-red-800" aria-hidden="true">
                         →
                     </span>
 
                 </div>
 
-                <h3 class="mt-8 text-2xl font-bold text-[#192235] transition group-hover:text-[#B51A28]">
-                    {{ $region['name'] }}
-                </h3>
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold leading-snug text-slate-900 transition-colors group-hover:text-red-800">
+                        {{ $region['name'] }}
+                    </h3>
 
-                <p class="mt-2 text-sm text-[#384358]">
-                    {{ $region['description'] }}
-                </p>
-
-                <div class="mt-7 h-1 w-12 rounded-full bg-[#FFA586] transition-all duration-300 group-hover:w-24"></div>
+                    <p class="mt-2.5 inline-flex items-center rounded-md bg-stone-100/90 px-2.5 py-1 text-xs font-medium text-stone-600 transition-colors group-hover:bg-red-50 group-hover:text-red-900">
+                        {{ $region['badge'] }}
+                    </p>
+                </div>
 
             </a>
 
